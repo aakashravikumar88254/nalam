@@ -5,8 +5,9 @@ the same way for every patient, like a nurse who hears something wrong on the ph
   * any sign -> ask one gentle, direct question about it (the patient's answer then goes through Nalam's normal checks:
     danger words, symptom check);
   * a serious sign (slurred speech, confusion, breathless) -> the doctor is told right away (level 2);
-  * the SAME serious sign heard again after that question -> level 3: speech trouble / confusion / breathlessness that
-    persists is a 108 sign (BE-FAST, like the red flags in safety/assessment.py);
+  * the SAME serious sign heard on TWO more patient turns after that question -> level 3: speech trouble / confusion /
+    breathlessness that persists is a 108 sign (BE-FAST, like the red flags in safety/assessment.py). Two, not one: a
+    simulated call with a normal voice went to 108 on one garbled word plus one report from the model;
   * a mild sign that was also heard on 2+ earlier calls is how this person usually sounds: recorded, no alert.
 Voice alone never ends in "it's nothing": phone lines are noisy, so a sign always gets a question, never a conclusion.
 Placeholder rules - to be reviewed by the clinic's doctor before any real use.
@@ -30,6 +31,7 @@ SIGNS: dict[str, tuple[str, bool, str]] = {
 }
 SERIOUS = {k for k, (_, serious, _) in SIGNS.items() if serious}
 USUAL_AFTER_CALLS = 2   # a mild sign heard on this many earlier calls is how the person usually sounds
+PERSIST_TURNS = 2       # a serious sign heard on this many patient turns after asking = emergency
 
 
 @dataclass
@@ -50,15 +52,18 @@ def usual_signs(voice_history: list[dict]) -> set[str]:
 
 
 def decide(signs: list[str], asked_this_call: dict[str, int], voice_history: list[dict], turn: int = 0,
-           min_gap: int = 1) -> VoiceOutcome:
+           min_gap: int = 1, heard_turns: dict[str, set] | None = None) -> VoiceOutcome:
     """signs: heard now (patient turn `turn`). asked_this_call: sign -> patient turn when it was first asked about.
-    A serious sign counts as 'still heard after asking' only from a patient turn at least min_gap after that (the
-    model hears and asks in one turn: 1; the parallel listener reports a turn late: 2)."""
+    heard_turns: sign -> patient turns it was heard on in this call (this one included). A serious sign counts as
+    'still heard after asking' when heard on PERSIST_TURNS turns at least min_gap after asking (the model hears and asks
+    in one turn: 1; the parallel listener reports a turn late: 2)."""
     signs = [s for s in dict.fromkeys(signs) if s in SIGNS]
     if not signs:
         return VoiceOutcome(0, "voice sounds as usual")
     labels = ", ".join(SIGNS[s][0] for s in signs)
-    persisting = [s for s in signs if s in SERIOUS and s in asked_this_call and turn - asked_this_call[s] >= min_gap]
+    heard_turns = heard_turns or {}
+    persisting = [s for s in signs if s in SERIOUS and s in asked_this_call and turn - asked_this_call[s] >= min_gap
+                  and len({t for t in heard_turns.get(s, {turn}) if t - asked_this_call[s] >= min_gap}) >= PERSIST_TURNS]
     if persisting:
         return VoiceOutcome(3, f"{', '.join(SIGNS[s][0] for s in persisting)} - still heard after asking", signs=signs)
     new = sorted((s for s in signs if s not in asked_this_call), key=list(SIGNS).index)

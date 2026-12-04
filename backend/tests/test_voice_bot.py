@@ -2,6 +2,7 @@
 stops + corrects it; the input guard runs Nalam's checks on the patient's transcript; the tools are the model's only
 knowledge. No network, no credits (the model is not called). Needs the optional s2s extra (google-genai)."""
 
+import asyncio
 from types import SimpleNamespace
 
 import numpy as np
@@ -208,8 +209,11 @@ def test_voice_tone_rules():
     assert vt.decide([], {}, []).level == 0
     first = vt.decide(["breathless"], {}, [], turn=3)
     assert first.level == 2 and "breathe" in first.ask                 # serious: doctor told now + one question
-    assert vt.decide(["breathless"], {"breathless": 3}, [], turn=4).level == 3   # still heard after asking -> emergency
-    assert vt.decide(["breathless"], {"breathless": 3}, [], turn=4, min_gap=2).level == 2   # listener: a turn late
+    assert vt.decide(["breathless"], {"breathless": 3}, [], turn=4, heard_turns={"breathless": {3, 4}}).level == 2
+    assert vt.decide(["breathless"], {"breathless": 3}, [], turn=5,
+                     heard_turns={"breathless": {3, 4, 5}}).level == 3     # heard on 2 turns after asking -> emergency
+    assert vt.decide(["breathless"], {"breathless": 3}, [], turn=5, min_gap=2,
+                     heard_turns={"breathless": {3, 4, 5}}).level == 2     # listener: counted from a turn later
     assert vt.decide(["coughing"], {}, []).level == 1
     usual = [{"signs": ["very_weak_voice"]}, {"signs": ["very_weak_voice"]}]
     assert vt.decide(["very_weak_voice"], {}, usual).level == 0        # how this person usually sounds
@@ -222,6 +226,9 @@ async def test_voice_concern_asks_then_escalates_in_code(voice_session):
     r = await call(tools, "report_voice_concern", signs=["breathless"], what_you_heard="gasping between words")
     assert r["level"] == 2 and "hard to breathe" in r["instruction_for_agent"] and not gate.said
     voice_session.tools.patient_turn += 1                                 # they answered, still gasping
+    r = await call(tools, "report_voice_concern", signs=["breathless"], what_you_heard="still gasping")
+    assert r["level"] == 2 and not gate.said            # once after asking is not enough (a garbled word on a bad line)
+    voice_session.tools.patient_turn += 1                                 # and again on the next turn
     r = await call(tools, "report_voice_concern", signs=["breathless"], what_you_heard="still gasping")
     assert r["level"] == 3 and gate.said == [("emergency", False)] and voice_session.tools.emergency
 
@@ -293,6 +300,9 @@ async def test_listener_alone_never_sends_to_108_unless_confident(voice_session)
     r = await listener.handle_signs(s, gate, ["slurred_speech"], "words run together", "listener", min_gap=2)
     assert r["level"] == 2 and not gate.said
     s.tools.patient_turn += 2
+    r = await listener.handle_signs(s, gate, ["slurred_speech"], "still slurred", "listener", min_gap=2)
+    assert r["level"] == 2 and not gate.said                            # heard on one turn after asking: not yet
+    s.tools.patient_turn += 1
     r = await listener.handle_signs(s, gate, ["slurred_speech"], "still slurred", "listener", min_gap=2,
                                     allow_emergency=False)
     assert r["level"] == 2 and not gate.said                            # not confident enough for an emergency
@@ -639,3 +649,43 @@ def test_every_language_has_its_greeting_safety_sentences_and_emergency_words():
         assert set(table) == langs
     assert [(m.category, m.negated) for m in scan("నాకు ఛాతీ నొప్పిగా ఉంది")] == [("chest_pain", False)]
     assert scan("ఛాతీ నొప్పి లేదు")[0].negated and guard.detect_language("నమస్కారం") == "te"
+
+
+async def test_a_stalled_model_is_prompted_once_to_answer(voice_session):
+    # Simulated call: after a tool result Gemini never answered; patient and bot sat silent for 200 s.
+    import time
+    gate = OutputGate(voice_session, holdback_s=0.2)
+    up = []
+
+    async def capture(frame, direction=None):
+        up.append(frame)
+    gate.push_frame = capture
+    s = voice_session
+    s.tools.patient_turn, s.last_patient_at = 5, time.monotonic() - 3
+    await gate._reply_watchdog(time.monotonic())
+    assert not up                                                     # 3 s: still the model's time to answer
+    s.last_patient_at = time.monotonic() - 11
+    await gate._reply_watchdog(time.monotonic())
+    await gate._reply_watchdog(time.monotonic())
+    assert len(up) == 1 and "waiting for your reply" in up[0].text   # prompted once for that turn
+    gate._model_active_at = time.monotonic()                          # it answered; the patient speaks again later
+    s.tools.patient_turn, s.last_patient_at = 6, time.monotonic() - 11
+    await gate._reply_watchdog(time.monotonic())
+    assert len(up) == 1                                               # the model spoke after that: nothing to do
+
+
+async def test_a_misheard_year_in_words_is_asked_digit_by_digit(voice_session, monkeypatch):
+    # Simulated calls: "ஐம்பத்திரண்டு" (fifty-two) was heard as 1982 on every try and the patient was locked out.
+    from app.voice import tools as live_tools
+    monkeypatch.setattr(live_tools, "TRANSCRIPT_WAIT_S", 0.2)
+    s = voice_session                                               # Tamil, born 1950
+    tools = build_tools(s, FakeGate())
+    spoke(s, "ஆயிரத்து தொள்ளாயிரத்து ஐம்பது")
+    r = await call(tools, "verify_identity", year_of_birth=1980)
+    assert r["verified"] is False and "one digit at a time" in r["instruction_for_agent"]
+    assert "1950" not in r["instruction_for_agent"]                 # the right year is never given away
+    spoke(s, "1980")                                                # what the transcript made of the words
+    s.last_patient_at -= 14                                         # ... 14 s ago, before the digits
+    late = asyncio.get_running_loop().call_later(0.1, spoke, s, "1 9 5 0")   # the digits' transcript arrives late
+    assert (await call(tools, "verify_identity", year_of_birth=1950))["verified"] is True   # not overruled by "1980"
+    late.cancel()

@@ -187,6 +187,7 @@ def _reminder(s: VoiceSession) -> str:
 
 HEARD_WITHIN_S = 20.0   # a tool that records what the patient said needs their words this recently
 TRANSCRIPT_WAIT_S = 2.5  # the model calls the tool as soon as it hears them; their transcript can arrive just after
+FRESH_S = 4.0            # a transcript line this recent is the answer the model just heard
 _YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 
 
@@ -203,14 +204,21 @@ async def patient_just_spoke(s: VoiceSession) -> bool:
         await asyncio.sleep(0.1)
 
 
-def identity_check(s: VoiceSession, year) -> dict | None:
+async def identity_check(s: VoiceSession, year) -> dict | None:
     """None = go ahead with verify_identity; otherwise the reply (no identity attempt is used up).
     Live call: the patient said 1952, the transcript said 1982 (ஐம்பது / எண்பது sound alike) - the model, told to use
-    the transcript's year, then tried 1982 three times within a second and the patient was locked out."""
+    the transcript's year, then tried 1982 three times within a second and the patient was locked out.
+    Simulated call: the model called this 0.5 s before the transcript of the answer arrived, so the PREVIOUS answer
+    (1982) overruled the right year it had just heard digit by digit - wait for this answer's transcript first."""
+    called = time.monotonic()
+    while ((s.verify_turn == s.tools.patient_turn or s.last_patient_at < called - FRESH_S)
+           and time.monotonic() < called + TRANSCRIPT_WAIT_S):
+        await asyncio.sleep(0.1)   # this answer's transcript can arrive just after the tool call
     if s.verify_turn == s.tools.patient_turn:
         return {"verified": False, "why": "one try per answer",
                 "error": "Already tried with this answer. Ask their year of birth once more and wait for the reply."}
-    said = " ".join(t for who, t in s.tools.recent_lines[-2:] if who == "patient")
+    fresh = s.last_patient_at >= called - FRESH_S   # an older line is a previous answer: not compared
+    said = next((t for who, t in reversed(s.tools.recent_lines) if who == "patient"), "") if fresh else ""
     years = set(_YEAR.findall(said))
     s.verify_turn = s.tools.patient_turn
     if years and str(year) not in years and not s.year_confirm_asked:
@@ -224,6 +232,25 @@ def identity_check(s: VoiceSession, year) -> dict | None:
 
 
 _SOUND_ALIKE = {2: 7, 7: 2}   # Tamil tens on a phone line: இருபது (20) / எழுபது (70)
+# Decades that sound alike when a year is said in words: Tamil ஐம்பது 50 / எண்பது 80, இருபது 20 / எழுபது 70;
+# Telugu యాభై 50 / ఎనభై 80
+_YEAR_SOUND_ALIKE = {"ta": {2, 5, 7, 8}, "te": {5, 8}}
+
+
+def year_digits_hint(s: VoiceSession, year) -> str | None:
+    """After a failed identity try: ask for the year one digit at a time, once. Simulated calls: 'ஐம்பத்திரண்டு'
+    (fifty-two) was heard as 1982 on every try and the patient was locked out. The other year is never offered - that
+    would give the answer away."""
+    try:
+        tens = int(year) // 10 % 10
+    except (TypeError, ValueError):
+        return None
+    if s.year_digits_asked or tens not in _YEAR_SOUND_ALIKE.get(s.language, ()):
+        return None
+    s.year_digits_asked = True
+    return ("Not confirmed yet - on the phone some numbers sound alike (fifty / eighty). Kindly ask them to say their "
+            "year of birth one digit at a time, then call verify_identity with those digits. Don't say any year "
+            "yourself.")
 
 
 def sound_alike(args: dict, language: str) -> list[tuple[int, int]]:
@@ -291,10 +318,13 @@ def build_tools(s: VoiceSession, gate) -> list[FunctionSchema]:
             if name in NEEDS_WORDS and not await patient_just_spoke(s):
                 logger.warning(f"LIVE TOOL REFUSED {name}({args}): the patient has not spoken")
                 return await reply(params, NOT_HEARD)
-            if name == "verify_identity" and (refusal := identity_check(s, args.get("year_of_birth"))):
+            if name == "verify_identity" and (refusal := await identity_check(s, args.get("year_of_birth"))):
                 logger.warning(f"LIVE TOOL REFUSED verify_identity({args}): {refusal['why']}")
                 return await reply(params, refusal)
             result = await run_tool(name, args, s.tools)
+            if (name == "verify_identity" and result.get("verified") is False and "instruction_for_agent" not in result
+                    and (hint := year_digits_hint(s, args.get("year_of_birth")))):
+                result = {**result, "instruction_for_agent": hint}
             if name == "verify_identity" and result.get("verified"):
                 # simulated call: the model never called get_patient_record, so earlier symptoms were never followed
                 # up (their refs are set there) - the record comes with the identity check, in code

@@ -54,6 +54,9 @@ from app.voice.session import VoiceSession, log_turn
 HOLDBACK_S = float(os.getenv("HOLDBACK_MS", "600")) / 1000   # live test: the transcript came with the audio (0 ms lag)
 STUCK_S = 8.0          # never stay blocked longer than this (a missed turn boundary must not silence the call)
 END_FALLBACK_S = 10.0  # end the call this long after end_call even if no goodbye came
+# The patient spoke and nothing came back this long: prompt the model once. A simulated call: after a clinic-guide
+# tool result Gemini never answered, and both sides sat silent for 200 s.
+REPLY_WATCHDOG_S = 10.0
 MAX_STOPS = 3          # per kind and call: a rule that keeps firing on the model's own correction is a rule bug, not
                        # a model error - after this, sentences of that kind pass and the doctor is asked to review
 _SENTENCE = re.compile(r"[^.!?।]+[.!?।]")
@@ -159,6 +162,8 @@ class OutputGate(FrameProcessor):
         self._question_notes = 0
         self._clock = 0.0                     # when the audio released so far ends on the phone
         self._last_rel = 0.0                  # release time of the newest queued item (the queue stays in order)
+        self._model_active_at = 0.0           # when the model (or a fixed sentence) last produced audio
+        self._nudged_turn = -1                # patient turn the reply watchdog already prompted for
         self._reset_turn()
 
     # ---------- public: used by tools and the input guard ----------
@@ -184,6 +189,7 @@ class OutputGate(FrameProcessor):
             self._clear()
         if settings.emergency_number in text:
             self._s.tools.emergency_spoken = True
+        self._model_active_at = time.monotonic()
         pcm = fixed_audio.load(key, lang)
         if pcm is None:   # no recording (scripts/make_live_audio.py not run): the model says it, word for word
             await self.push_frame(InputTextRawFrame(text=note(f'Say exactly this, calmly, word for word: "{text}"')),
@@ -257,6 +263,8 @@ class OutputGate(FrameProcessor):
 
     async def _model_frame(self, frame: Frame):
         now = time.monotonic()
+        if isinstance(frame, (TTSStartedFrame, TTSAudioRawFrame)):
+            self._model_active_at = now
         if isinstance(frame, TTSStartedFrame):
             self._turn_open = True
             if self._state == State.BLOCKED and now > self._ignore_stop_until:
@@ -436,7 +444,20 @@ class OutputGate(FrameProcessor):
                 self._state = State.PASS
             if self._end_armed_at and not self._ending and now - self._end_armed_at > END_FALLBACK_S:
                 await self._end()
+            await self._reply_watchdog(now)
             await asyncio.sleep(0.02)
+
+    async def _reply_watchdog(self, now: float):
+        """The patient spoke, REPLY_WATCHDOG_S passed and the model said nothing: prompt it once for that turn."""
+        s = self._s
+        if (s.last_patient_at <= self._model_active_at or now - s.last_patient_at < REPLY_WATCHDOG_S
+                or self._nudged_turn == s.tools.patient_turn or self._ending or self._end_armed_at or self.speaking):
+            return
+        self._nudged_turn = s.tools.patient_turn
+        logger.warning(f"LIVE: no reply {now - s.last_patient_at:.0f} s after the patient spoke - prompting the model")
+        s.tools.events.append({"safety": "reply_watchdog"})
+        await self.push_frame(InputTextRawFrame(text=note(
+            "The patient is waiting for your reply to what they just said. Answer them now.")), FrameDirection.UPSTREAM)
 
     async def _stop_release(self):
         if self._release_task:

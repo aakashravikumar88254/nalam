@@ -57,8 +57,10 @@ def instruction_for(outcome: voice_tone.VoiceOutcome) -> str:
 async def handle_signs(s: VoiceSession, gate, signs: list[str], heard: str, source: str, min_gap: int = 1,
                        allow_emergency: bool = True) -> dict:
     """One decision for both ears. Returns {"level", "decided_by_code", "instruction_for_agent"}."""
+    for sign in signs:
+        s.voice_heard.setdefault(sign, set()).add(s.tools.patient_turn)
     outcome = voice_tone.decide(signs, s.voice_asked, s.context.get("voice_history", []), s.tools.patient_turn,
-                                min_gap)
+                                min_gap, s.voice_heard)
     if outcome.level >= 3 and not allow_emergency:
         outcome = voice_tone.VoiceOutcome(2, outcome.reason + " (listener, not confident enough for an emergency)",
                                           "", outcome.signs)

@@ -36,6 +36,7 @@ class VoiceSession:
     closing: bool = False                                  # goodbye: no more questions
     # the call's agenda (voice/tools.py) and how the patient sounds (safety/voice_tone.py)
     voice_asked: dict = field(default_factory=dict)        # voice sign -> patient turn when it was first asked about
+    voice_heard: dict = field(default_factory=dict)        # voice sign -> patient turns it was heard on
     end_reminded: bool = False                             # end_call already sent the model back once for open items
     agenda_skipped: set = field(default_factory=set)       # agenda items the patient couldn't answer
     agenda_hinted: dict = field(default_factory=dict)      # agenda item -> patient turn when it was handed to the model
@@ -45,6 +46,7 @@ class VoiceSession:
     verify_turn: int = -1                                  # patient turn of the last identity try (one try per answer)
     pending_notes: list = field(default_factory=list)      # quiet notes for the model, sent at a safe moment
     year_confirm_asked: bool = False                       # asked once "1952 or 1982?" (model and transcript differed)
+    year_digits_asked: bool = False                        # asked once for the year digit by digit (sound-alike decades)
 
     @property
     def conversation_id(self) -> uuid.UUID:
