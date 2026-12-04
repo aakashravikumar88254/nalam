@@ -1,0 +1,26 @@
+# DRAFT clinical content - the clinic's doctor must review every number and sign before real use.
+name: After surgery / discharge
+match: [surgery, "post-op", "post op", operation, discharge, fracture]
+readings:
+  - kind: temperature
+    say: {en: temperature, ta: காய்ச்சல் அளவு, hi: बुखार}
+    unit: °F
+    fields: [value]
+    valid: {value: [90, 110]}
+    levels:
+      "*": {value: {critical_low: 95, target_high: 99.5, high: 100.4, critical_high: 104}}
+    how_often: when_measured
+  - kind: pain
+    say: {en: pain score, ta: வலி அளவு, hi: दर्द}
+    unit: "/10"
+    fields: [value]
+    valid: {value: [0, 10]}
+    levels:
+      "*": {value: {target_high: 3, high: 7}}
+    how_often: every_call
+    ask_hint: how bad the pain is from 0 (none) to 10 (worst)
+warning_signs:
+  - {id: wound_problem, say: "the wound is red, hot, swollen, opening up, or has pus or a bad smell", level: 2}
+  - {id: calf_pain, say: "one calf swollen, red or painful", level: 2}
+  - {id: bleeding, say: "bleeding that does not stop", level: 3}
+  - {id: cannot_pass_urine, say: "unable to pass urine", level: 2}

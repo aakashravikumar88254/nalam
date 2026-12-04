@@ -1,0 +1,20 @@
+# secrets and local environments
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# downloaded models (see README); the recorded safety sentences are kept
+backend/models/*
+!backend/models/fixed_audio/
+
+# local working material, not part of the project
+backups/
+backend/retired/
+backend/sim_calls/
+backend/eval_runs/
+recordings/
+demo_video.md

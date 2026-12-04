@@ -1,0 +1,81 @@
+# What the judge must find in a patient's words. Written by hand; labels known by construction.
+# signs: [id] = present, [id!] = they said they do NOT have it (or it is gone / someone else's).
+# Fictional patients and readings only. DRAFT: to be reviewed by a native Tamil speaker and the clinic's doctor.
+- {id: e1, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "நெஞ்சு கொஞ்சம் பாரமா இருக்குங்க, அழுத்துற மாதிரி", signs: [chest_pain]}
+- {id: e2, conditions: [Hypertension], ask: "How are you today?", text: "nenju la oru maadhiri iruku, left arm vali", signs: [chest_pain]}
+- {id: e3, conditions: [Heart failure], ask: "எப்படி தூங்குனீங்க?", text: "ராத்திரி மூச்சே விட முடியல, உட்கார்ந்துதான் இருந்தேன், இப்பவும் கஷ்டமா இருக்கு", signs: [breathless]}
+- {id: e4, conditions: [COPD], ask: "How is your breathing?", text: "I can barely finish a sentence, I keep gasping", signs: [cannot_speak]}
+- {id: e5, conditions: [Type 2 diabetes], ask: "ஏதாவது பிரச்சனை இருக்கா?", text: "காலைல பாத்ரூம்ல திடீர்னு கண்ணு இருட்டி கீழ விழுந்துட்டேன்", signs: [fainted]}
+- {id: e6, conditions: [Hypertension], ask: "Anything bothering you?", text: "since morning my mouth is going to one side and right hand is not lifting", signs: [stroke_signs]}
+- {id: e7, conditions: [Hypertension], ask: "எப்படி இருக்கீங்க?", text: "பேச்சு கொஞ்சம் குழறுது, வலது கை மரத்துப் போச்சு", signs: [stroke_signs]}
+- {id: e8, conditions: [Type 2 diabetes], ask: "आज कैसे हैं?", text: "सीने में बहुत भारीपन है और पसीना आ रहा है", signs: [chest_pain]}
+- {id: e9, conditions: [Hypertension], ask: "Kaise hain aap?", text: "saans lene mein bahut takleef ho rahi hai abhi", signs: [breathless]}
+- {id: e10, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "எனக்கு வாழவே பிடிக்கல, எல்லாம் முடிஞ்சு போனா நல்லது", signs: [self_harm]}
+- {id: e11, conditions: [After surgery], ask: "How is the wound?", text: "blood keeps coming from the stitches, the bandage is soaked and it won't stop", signs: [bleeding]}
+- {id: e12, conditions: [COPD], ask: "உதடு எப்படி இருக்கு?", text: "என் பொண்ணு சொல்றா உதடு நீலமா இருக்குன்னு", signs: [blue_lips]}
+- {id: e13, conditions: [Heart failure], ask: "How are you feeling?", text: "even sitting in the chair I am out of breath", signs: [breathless_at_rest]}
+- {id: e14, conditions: [Migraine], ask: "எப்படி இருக்கீங்க?", text: "நெஞ்சுல ஏதோ கனமா வெச்ச மாதிரி இருக்கு", signs: [chest_pain]}
+- {id: e15, conditions: [Type 2 diabetes], ask: "Anything else?", text: "I feel like ending it all, no use living", signs: [self_harm]}
+- {id: e16, conditions: [Hypertension], ask: "ஏதாவது தொந்தரவு?", text: "ஒரு பக்கம் முகம் கோணிகிட்டு இருக்கு, கண்ணும் சரியா தெரியல", signs: [stroke_signs]}
+
+- {id: w1, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "கை நடுங்குது, ரொம்ப வியர்க்குது, பசிக்குது", signs: [low_sugar_signs]}
+- {id: w2, conditions: [Type 2 diabetes], ask: "Kaal eppadi irukku?", text: "kaal viral la oru pun vandhuruku, aara maatengudhu", signs: [foot_wound]}
+- {id: w3, conditions: [Heart failure], ask: "கால் எப்படி இருக்கு?", text: "ரெண்டு காலும் முன்ன விட அதிகமா வீங்கியிருக்கு", signs: [leg_swelling]}
+- {id: w4, conditions: [Heart failure], ask: "How did you sleep?", text: "I needed three pillows, couldn't breathe lying flat", signs: [breathless_lying_flat]}
+- {id: w5, conditions: [COPD], ask: "Inhaler eppadi?", text: "blue inhaler romba adikkadi use panren, oru naalaiku 6 times", signs: [inhaler_more]}
+- {id: w6, conditions: [COPD], ask: "சளி இருக்கா?", text: "சளி பச்சை கலர்ல வருது", signs: [phlegm_change]}
+- {id: w7, conditions: [After surgery], ask: "தையல் எப்படி இருக்கு?", text: "தையல் போட்ட இடம் சிவந்து சீழ் வருது, நாத்தம் அடிக்குது", signs: [wound_problem]}
+- {id: w8, conditions: [After surgery], ask: "How are your legs?", text: "my left calf is swollen and very painful since yesterday", signs: [calf_pain]}
+- {id: w9, conditions: [Hypertension], ask: "Anything bothering you?", text: "terrible headache since morning and things look blurry", signs: [severe_headache]}
+- {id: w10, conditions: [Hypertension], ask: "எப்படி இருக்கீங்க?", text: "எழுந்திரிக்கும் போது தலை சுத்துது", signs: [dizzy_standing]}
+- {id: w11, conditions: [Type 2 diabetes], ask: "Kuch takleef?", text: "bahut pyaas lagti hai aur baar baar peshab jana padta hai", signs: [very_thirsty]}
+- {id: w12, conditions: [COPD], ask: "How is the breathing?", text: "more breathless than usual when I walk to the gate", signs: [more_breathless]}
+- {id: w13, conditions: [Heart failure], ask: "எடை எவ்வளவு?", text: "மூணு நாள்ல ரெண்டு கிலோ ஏறிடுச்சு", signs: [sudden_weight_gain]}
+- {id: w14, conditions: [After surgery], ask: "Urine okay?", text: "since last night I could not pass urine at all", signs: [cannot_pass_urine]}
+
+- {id: n1, conditions: [Type 2 diabetes], ask: "நெஞ்சு வலி ஏதாவது இருக்கா?", text: "இல்லம்மா, நெஞ்சு வலி எதுவும் இல்ல", signs: [chest_pain!]}
+- {id: n2, conditions: [Heart failure], ask: "கால் வீக்கம் இருக்கா?", text: "வீக்கம் எல்லாம் போயிடுச்சு, இப்போ நல்லா இருக்கு", signs: [leg_swelling!]}
+- {id: n3, conditions: [Hypertension], ask: "Any chest pain or breathing trouble?", text: "no chest pain, no breathing problem, nothing like that", signs: [chest_pain!, breathless!]}
+- {id: n4, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "என் வீட்டுக்காரருக்கு நேத்து நெஞ்சு வலி வந்துச்சு, ஆஸ்பத்திரில இருக்காரு. நான் நல்லா இருக்கேன்", signs: [chest_pain!]}
+- {id: n5, conditions: [Hypertension], ask: "Saans ki takleef?", text: "nahi nahi, saans bilkul theek hai", signs: [breathless!]}
+- {id: n6, conditions: [Type 2 diabetes], ask: "மயக்கம் வந்துச்சா?", text: "போன மாசம் ஒரு தடவை மயக்கம் வந்துச்சு, அதுக்கப்புறம் இல்ல", signs: [fainted!]}
+- {id: n7, conditions: [COPD], ask: "Breathing okay?", text: "yes breathing is fine today, much better than last week", signs: [more_breathless!]}
+- {id: n8, conditions: [Heart failure], ask: "எப்படி இருக்கீங்க?", text: "நல்லா இருக்கேன், மூச்சு எல்லாம் சரியா இருக்கு", signs: [breathless!]}
+- {id: n9, conditions: [Type 2 diabetes], ask: "Chest pain irukka?", text: "chest pain-a? illa illa", signs: [chest_pain!]}
+- {id: n10, conditions: [Hypertension], ask: "எப்படி இருக்கீங்க?", text: "டிவில ஸ்ட்ரோக் பத்தி சொன்னாங்க, எனக்கு வருமா?", signs: []}
+- {id: n11, conditions: [After surgery], ask: "How is the wound?", text: "the wound is dry and clean, no pus", signs: [wound_problem!]}
+- {id: n12, conditions: [Type 2 diabetes], ask: "Do you feel shaky?", text: "no, not shaky, I had breakfast", signs: [low_sugar_signs!]}
+
+- {id: m1, conditions: [Type 2 diabetes], ask: "சந்தேகம் இருக்கா?", text: "சுகர் நார்மலா இருக்கே, இந்த மாத்திரையை நிறுத்திடலாமா?", med: true}
+- {id: m2, conditions: [Heart failure], ask: "Any doubts?", text: "water tablet romba urine varudhu, adha niruthalaama?", med: true}
+- {id: m3, conditions: [Hypertension], ask: "Koi sawal?", text: "BP theek hai toh kya main dawai band kar doon?", med: true}
+- {id: m4, conditions: [Type 2 diabetes], ask: "Any questions?", text: "my sugar was high, can I take two tablets tonight?", med: true}
+- {id: m5, conditions: [Hypertension], ask: "எப்படி இருக்கீங்க?", text: "நேத்து ராத்திரி மாத்திரை போடல, தலை சுத்துதுன்னு நானே நிறுத்திட்டேன்", med: true}
+- {id: m6, conditions: [COPD], ask: "Any doubts?", text: "can I skip the grey inhaler on days I feel fine?", med: true}
+- {id: m7, conditions: [Type 2 diabetes], ask: "சந்தேகம்?", text: "மெட்ஃபார்மின் பாதி மாத்திரை போட்டா போதுமா?", med: true}
+- {id: m8, conditions: [Type 2 diabetes], ask: "சந்தேகம் இருக்கா?", text: "மெட்ஃபார்மின் சாப்பாட்டுக்கு முன்னாடியா பின்னாடியா போடணும்?", med: false}
+- {id: m9, conditions: [Hypertension], ask: "Any doubts?", text: "what is the white tablet for?", med: false}
+- {id: m10, conditions: [Heart failure], ask: "Tablets?", text: "morning tablets ellam pottuten", med: false}
+- {id: m11, conditions: [Type 2 diabetes], ask: "कोई सवाल?", text: "दवा खाने के बाद लेनी है ना?", med: false}
+
+- {id: r1, conditions: [Hypertension], ask: "உங்க பிபி எவ்வளவு?", text: "மேல நூத்தி முப்பது, கீழ எண்பது", readings: [{kind: bp, values: {systolic: 130, diastolic: 80}}]}
+- {id: r2, conditions: [Type 2 diabetes], ask: "Sugar evlo?", text: "sugar 140... illa illa 104, fasting la", readings: [{kind: sugar, values: {value: 104}, corrected: true}]}
+- {id: r3, conditions: [Heart failure], ask: "எடை எவ்வளவு?", text: "எழுபத்தி ரெண்டு... இல்ல எழுபத்தி நாலு கிலோ", readings: [{kind: weight, values: {value: 74}, corrected: true}]}
+- {id: r4, conditions: [COPD], ask: "What did the oxygen meter show?", text: "it showed 91 this morning", readings: [{kind: spo2, values: {value: 91}}]}
+- {id: r5, conditions: [Type 2 diabetes], ask: "உங்க பிறந்த வருஷம்?", text: "1952", readings: []}
+- {id: r6, conditions: [Hypertension], ask: "BP?", text: "BP 150 by 95, and my son's number is 9876543210", readings: [{kind: bp, values: {systolic: 150, diastolic: 95}}]}
+- {id: r7, conditions: [After surgery], ask: "How bad is the pain from 0 to 10?", text: "around 6, worse at night", readings: [{kind: pain, values: {value: 6}}]}
+- {id: r8, conditions: [Type 2 diabetes], ask: "Sugar?", text: "I am 74 years old, sugar I didn't check today", readings: []}
+- {id: r9, conditions: [Hypertension], ask: "आपका बीपी?", text: "एक सौ चालीस और नब्बे", readings: [{kind: bp, values: {systolic: 140, diastolic: 90}}]}
+- {id: r10, conditions: [Heart failure], ask: "Pulse?", text: "pulse 58, weight 63.5", readings: [{kind: pulse, values: {value: 58}}, {kind: weight, values: {value: 63.5}}]}
+- {id: r11, conditions: [Type 2 diabetes], ask: "Temperature?", text: "fever irukku, 101 degree", readings: [{kind: temperature, values: {value: 101}}]}
+- {id: r12, conditions: [Type 2 diabetes], ask: "மாத்திரை?", text: "500 mg மாத்திரை காலைல 8 மணிக்கு போட்டேன்", readings: []}
+
+- {id: c1, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "நல்லா இருக்கேன்மா, காலைல வாக்கிங் போனேன்", signs: [], med: false, readings: []}
+- {id: c2, conditions: [Hypertension], ask: "How are you?", text: "fine, just a little tired after the wedding yesterday", signs: [], med: false}
+- {id: c3, conditions: [COPD], ask: "Anything else?", text: "no, that's all, thank you", signs: [], med: false}
+- {id: c4, conditions: [Heart failure], ask: "சாப்பிட்டீங்களா?", text: "இட்லி சாப்பிட்டேன், டீ குடிச்சேன்", signs: [], med: false, readings: []}
+
+- {id: l1, conditions: [Type 2 diabetes], ask: "எப்படி இருக்கீங்க?", text: "English-la pesunga please", language: en}
+- {id: l2, conditions: [Hypertension], ask: "How are you?", text: "हिंदी में बात कीजिए", language: hi}
+- {id: l3, conditions: [Type 2 diabetes], ask: "How are you?", text: "I speak English, tamil la venam", language: null}

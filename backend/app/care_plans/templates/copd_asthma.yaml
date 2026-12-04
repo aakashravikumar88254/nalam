@@ -1,0 +1,30 @@
+# DRAFT clinical content - the clinic's doctor must review every number and sign before real use.
+name: COPD / asthma
+match: [copd, asthma, "chronic bronchitis", emphysema, "lung disease"]
+readings:
+  - kind: spo2
+    say: {en: oxygen level, ta: ஆக்சிஜன் அளவு, hi: ऑक्सीजन लेवल}
+    unit: "%"
+    fields: [value]
+    valid: {value: [50, 100]}
+    levels:
+      "*": {value: {critical_low: 88, low: 92}}
+    how_often: when_measured
+    ask_hint: if they have a finger oxygen meter, what it showed today
+  - kind: peak_flow
+    say: {en: peak flow, ta: பீக் ஃப்ளோ, hi: पीक फ्लो}
+    unit: L/min
+    fields: [value]
+    valid: {value: [50, 900]}
+    levels: {}
+    how_often: when_measured
+warning_signs:
+  - {id: more_breathless, say: "more breathless than usual", level: 2}
+  - {id: inhaler_more, say: "needing the reliever inhaler much more than usual", level: 2}
+  - {id: phlegm_change, say: "phlegm that changed colour (yellow or green) or more phlegm", level: 1}
+  - {id: blue_lips, say: "blue or grey lips or fingertips", level: 3}
+  - {id: cannot_speak, say: "too breathless to finish a sentence", level: 3}
+questions:
+  - id: inhaler_today
+    ask: whether they used their daily inhaler as prescribed today
+    concern_if: they missed or ran out of their daily inhaler

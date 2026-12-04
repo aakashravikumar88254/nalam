@@ -1,0 +1,20 @@
+# DRAFT clinical content - the clinic's doctor must review every number and sign before real use.
+name: High blood pressure
+match: [hypertension, "high bp", "blood pressure", htn, bp]
+readings:
+  - kind: bp
+    say: {en: BP, ta: பிபி, hi: बीपी, te: బీపీ}
+    unit: mmHg
+    fields: [systolic, diastolic]
+    field_say: {systolic: upper number, diastolic: lower number}
+    first_larger: true
+    valid: {systolic: [60, 280], diastolic: [30, 180]}
+    levels:
+      "*":
+        systolic: {low: 90, target_high: 140, high: 180, critical_high: 200}
+        diastolic: {low: 60, target_high: 90, high: 110, critical_high: 120}
+    how_often: every_call
+    ask_hint: their latest BP reading - ask simply, without explaining upper and lower numbers first
+warning_signs:
+  - {id: severe_headache, say: "a sudden, very bad headache or blurred vision", level: 2}
+  - {id: dizzy_standing, say: "dizziness when standing up", level: 1}

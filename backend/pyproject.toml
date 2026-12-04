@@ -1,0 +1,42 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Nalam: a voice care agent for elderly patients (voice bot, safety checks, doctor dashboard, family page)"
+authors = [
+    { name = "Aakash" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "google-genai==3.6.1",            # Gemini Live: the voice model
+    "httpx>=0.28.1",
+    "numpy>=2.5",
+    "onnxruntime>=1.32",              # the clinic guide's local search model (knowledge/embedder.py)
+    "openai>=3.59.0",                 # the safety judge and chat (OpenAI-compatible APIs)
+    "pipecat-ai[runner,webrtc]>=1.17.0",
+    "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0",
+    "redis>=5",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "tokenizers>=0.23",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["readback: use the real read-it-back-first rule for readings (tools.read_back)"]
+testpaths = ["tests"]

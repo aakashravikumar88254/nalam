@@ -1,0 +1,31 @@
+# DRAFT clinical content - the clinic's doctor must review every number and sign before real use.
+name: Heart failure
+match: [heart failure, "cardiac failure", chf, hf, cardiomyopathy]
+readings:
+  - kind: weight
+    say: {en: weight, ta: எடை, hi: वज़न}
+    unit: kg
+    fields: [value]
+    valid: {value: [20, 250]}
+    levels: {}
+    change: {field: value, rise: 2, days: 3, level: 2}
+    how_often: daily
+    ask_hint: their weight this morning, after the toilet and before breakfast
+  - kind: pulse
+    say: {en: pulse, ta: நாடித் துடிப்பு, hi: नब्ज़}
+    unit: beats/min
+    fields: [value]
+    valid: {value: [25, 220]}
+    levels:
+      "*": {value: {critical_low: 40, low: 50, target_high: 100, high: 120, critical_high: 150}}
+    how_often: when_measured
+warning_signs:
+  - {id: breathless_lying_flat, say: "breathless when lying flat, or waking up at night breathless", level: 2}
+  - {id: leg_swelling, say: "more swelling in the feet, legs or tummy", level: 2}
+  - {id: sudden_weight_gain, say: "weight going up quickly over a few days", level: 2}
+  - {id: breathless_at_rest, say: "breathless even while sitting and resting", level: 3}
+questions:
+  - id: pillows
+    ask: how many pillows they needed to sleep last night, and whether that is more than usual
+    concern_if: more pillows than usual, or they had to sleep sitting up
+    sign: breathless_lying_flat

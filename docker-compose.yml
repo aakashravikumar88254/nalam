@@ -1,0 +1,26 @@
+# Local Postgres + Redis for development.
+# Ports 5434 / 6381 avoid clashing with other local projects (5432 / 6379 / 6380).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: care
+      POSTGRES_PASSWORD: care
+      POSTGRES_DB: care
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U care -d care"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports:
+      - "127.0.0.1:6381:6379"
+
+volumes:
+  pgdata:

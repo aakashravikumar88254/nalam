@@ -1,0 +1,21 @@
+# DRAFT clinical content - the clinic's doctor must review every number and sign before real use.
+name: Diabetes
+match: [diabetes, diabetic, sugar, dm]
+readings:
+  - kind: sugar
+    say: {en: blood sugar, ta: சுகர், hi: शुगर, te: షుగర్}
+    unit: mg/dL
+    fields: [value]
+    valid: {value: [20, 700]}
+    contexts: [fasting, post_meal, random]
+    default_context: random
+    trend_context: fasting
+    levels:
+      "*": {value: {critical_low: 54, low: 70, target_high: 180, high: 301, critical_high: 401}}
+      fasting: {value: {target_high: 130}}
+    how_often: every_call
+    ask_hint: whether they checked their sugar today and what it was; if it is not clear, ask whether it was before food
+warning_signs:
+  - {id: low_sugar_signs, say: "shaking, sweating, sudden hunger or a pounding heart (possible low sugar)", level: 2}
+  - {id: foot_wound, say: "a wound, blister or ulcer on the foot", level: 2}
+  - {id: very_thirsty, say: "very thirsty and passing a lot of urine", level: 1}
