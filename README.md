@@ -43,6 +43,27 @@ talks all come from the doctor's **care plan**, so the same bot adapts to any pa
 It also adapts to the **person**: a slower pace and a longer wait for someone who pauses, notes like "lives alone"
 used on later calls, readings they can't take skipped, and the doctor's own instructions on how to talk with them.
 
+## It gets to know each patient, call after call
+
+Every call adds to the patient's record: readings, tablets taken or missed, symptoms, how they sounded, and care
+notes a nurse would remember. Nalam uses that history to adapt to the person and to see where their health is going:
+
+- **Their own normal, not a textbook one.** Each reading is compared with the patient's personal baseline over the
+  last 30 days, so a sugar of 180 means something different for someone who is usually at 120 than for someone
+  usually at 170 (`app/safety/anomaly.py`).
+- **Early warning from trends.** Readings that keep rising for several days and cross the care plan's target, a
+  change rule from the plan (heart failure: weight up 2 kg in 3 days), tablets missed on several days in a row, or
+  no readings for days raise an alert for the doctor *before* it becomes an emergency
+  (`app/services/monitoring.py`, run after every call).
+- **The next call remembers.** "How is the headache from yesterday?", the doctor's answer to last week's question,
+  care notes like "hard of hearing" or "lives alone". A mild sign the patient reports on call after call, always
+  checked and never worse, is recognised as their usual, so they aren't put through the same symptom check every day.
+- **Patterns the doctor can ask about.** "Ask AI" on the dashboard answers from counted facts: tablets taken this
+  week against the weeks before, by time of day, by medicine and by weekday ("misses the evening dose on Sundays").
+
+The longer a patient is followed, the better Nalam knows what is normal for them, and the earlier it can tell their
+doctor that something is changing.
+
 ## The ambition
 
 A **care layer between visits for every patient who needs one**, in their own language, so that one nurse can
@@ -196,6 +217,10 @@ upgraded without touching the safety design:
 - **Healthcare-trained models.** A medical model (for example Google's MedGemma family) for the doctor's summaries,
   symptom notes and "Ask AI", and a small fine-tuned model as the safety judge: faster, cheaper, and runnable inside
   the clinic or in India, so patient data never leaves.
+- **Predicting health over time.** Months of daily calls give every patient a long, regular record of readings,
+  tablets, symptoms and voice. With outcome data from a clinic (who was admitted, whose control worsened), models
+  trained on these records could predict a patient's risk days or weeks ahead, and the daily call would ask the
+  questions that matter most for that patient that day. Today's trend and baseline checks are the first step.
 - **Clinical validation.** Care plans, warning signs and clinic-guide answers written and signed off by doctors;
   every sentence reviewed by native speakers; a large test set labelled by clinicians; then a supervised pilot with
   one clinic, measuring what matters: missed doses, emergencies caught early, hospital readmissions.
