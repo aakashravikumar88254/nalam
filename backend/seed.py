@@ -1,14 +1,14 @@
 """Demo data. ALL PEOPLE AND PHONE NUMBERS ARE FICTIONAL.
 
 Two doctors, twelve patients with two weeks of readings and tablets, and a week of check-in calls (seed_calls.py:
-transcripts in their language, summaries, symptoms followed up, questions for the doctor, alerts). Lakshmi (Tamil),
-Kamala (Hindi), Venkatesh (English) and Padmavathi (Telugu) have NOT been called today: they are the live-demo
-patients. Family members log in to the family page with
+transcripts in their language, summaries, symptoms followed up, questions for the doctor, alerts). Lakshmi and
+Ramasamy (Tamil), Kamala (Hindi), Venkatesh (English) and Padmavathi (Telugu) have NOT been called today: they are
+the live-demo patients. Family members log in to the family page with
 their phone and the same demo password as the doctors.
 
 Each patient is set up to demo something:
   Lakshmi    - stable diabetes + BP, has a doctor reply waiting to be relayed
-  Ramasamy   - fasting sugar rising 4 days in a row  -> anomaly alert
+  Ramasamy   - fasting sugar rising 3 days in a row  -> anomaly alerts; the live call asks about his thirst
   Kamala     - BP high under Dr. Arjun's stricter limits -> level 2 alerts (Hindi speaker)
   Venkatesh  - missed tablets 3 days running -> adherence alert (English speaker)
   Saroja     - on Glimepiride, sugars drifting low -> hypoglycaemia watch
@@ -128,7 +128,7 @@ PATIENTS = [
          conditions=["Type 2 diabetes"], doctor=0, window=(time(9, 0), time(10, 30)),
          family=[("Priya Ramasamy", "daughter", "+919000000203")],
          meds=[{**METFORMIN, "dose": "1000 mg, 1 tablet"}, ATORVASTATIN], sugar=(140, 8, 0), bp=None, missed=set(),
-         rising=[158, 176, 194, 215]),
+         rising=[158, 176, 194, 215], demo_live=True),
     dict(key="kamala", name="Kamala Devi", phone="+919000000103", yob=1955, gender="F", language=Language.hindi,
          conditions=["Hypertension"], doctor=1, window=(time(8, 0), time(9, 30)),
          family=[("Suresh Kumar", "son", "+919000000204")],

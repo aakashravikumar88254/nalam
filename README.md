@@ -258,12 +258,13 @@ curl -L -o model_quantized.onnx https://huggingface.co/Xenova/multilingual-e5-sm
 | Open | Log in with (all fictional; password = `DEMO_DOCTOR_PASSWORD` in `.env`) |
 |---|---|
 | Doctor dashboard: http://localhost:8000 | Dr. Meena `+919000010001` or Dr. Arjun `+919000010002` |
-| Family page: http://localhost:8000/family | Lakshmi's son Karthik `+919000000201`, Venkatesh's son Anand `+919000000205`, Padmavathi's son Srinivas `+919000000214` |
+| Family page: http://localhost:8000/family | Lakshmi's son Karthik `+919000000201`, Ramasamy's daughter Priya `+919000000203`, Venkatesh's son Anand `+919000000205`, Padmavathi's son Srinivas `+919000000214` |
 | Voice call: http://localhost:7860 → Connect | You are the patient; say the year of birth when asked |
 
 | Live-demo patient | Language | Born | Start the bot with |
 |---|---|---|---|
 | Lakshmi | Tamil | 1952 | (default) |
+| Ramasamy (the demo video) | Tamil | 1948 | `NALAM_EVAL_PATIENT_PHONE=+919000000102` |
 | Kamala | Hindi | 1955 | `NALAM_EVAL_PATIENT_PHONE=+919000000103` |
 | Padmavathi | Telugu | 1954 | `NALAM_EVAL_PATIENT_PHONE=+919000000112` |
 | Venkatesh | English | 1950 | `NALAM_EVAL_PATIENT_PHONE=+919000000104` |
@@ -273,9 +274,9 @@ Exotel: `uv run python -m app.voice.bot -t exotel` with a tunnel to port 7860, t
 
 **The demo data** (`seed.py`, `seed_calls.py`): 2 doctors, 12 patients, two weeks of readings and tablets and a week
 of check-in calls with transcripts in each patient's language, summaries, symptoms followed up across days,
-questions for the doctor and the alerts they raised. Each patient shows something: Ramasamy's sugar rising 4 days
+questions for the doctor and the alerts they raised. Each patient shows something: Ramasamy's sugar rising 3 days
 running, Saroja's low sugar, Kamala's high BP, Meenakshi's heart failure (weight up 2.4 kg in 3 days), Venkatesh's
-missed tablets, Joseph's COPD plan with his own oxygen limit. The four live-demo patients have not been called today:
+missed tablets, Joseph's COPD plan with his own oxygen limit. The five live-demo patients have not been called today:
 call as one of them and watch the dashboard and the family page update during the call.
 
 ## Project layout
