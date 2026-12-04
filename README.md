@@ -116,7 +116,6 @@ problems we could not fix inside that design:
 | **Delays stacked up** | Three services in a row, each with its own network round trip; a slow one made the whole turn slow. |
 | **Lost how the patient sounds** | Text keeps the words and drops breathlessness, slurring, confusion, distress. |
 | **Felt like a form** | Fixed stages asked questions in a fixed order, and wandering off topic (which elderly patients do) broke the flow. |
-| **Cost and credits** | Three paid APIs per turn; we ran out of credits in the middle of testing. |
 
 A speech-to-speech model (**Gemini Live**) hears the voice itself and answers in natural spoken Tamil, handles
 interruptions and pauses, and is one service instead of three. But our first plain test was not safe: it gave its
